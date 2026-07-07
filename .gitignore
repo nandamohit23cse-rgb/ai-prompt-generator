@@ -1,0 +1,3 @@
+# Prevent committing secret API keys
+.env
+__pycache__/

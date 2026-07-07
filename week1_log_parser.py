@@ -1,5 +1,12 @@
 # Week 1, Day 2: Functions and **kwargs
 import json
+import os
+from dotenv import load_dotenv
+import google.generativeai as genai
+
+# Load secrets from the .env file!
+load_dotenv()
+genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
 
 log_messages = [
     "ERROR 404: User not found in database",
@@ -63,3 +70,31 @@ for log_dict in parsed_logs:
 
 print(prompt)
 print("-" * 40)  # Visual separator between prompts
+
+# --- WEEK 2: API Integration ---
+# Now we take the prompt we just generated and actually send it to Gemini!
+
+# Define the function that interacts with the Gemini API, taking 'ai_prompt' (the text prompt) as its input argument
+def call_gemini_api(ai_prompt):
+    """Sends a string prompt to the Gemini API and returns the response."""
+    # Print a status message to the console so the user knows an API request is starting and might take a moment
+    print("Sending prompt to Gemini API... (this might take a few seconds)")
+    
+    # Initialize the Gemini generative AI model object, selecting the 'gemini-2.5-flash' model
+    model = genai.GenerativeModel('gemini-2.5-flash')
+    
+    # Call the generate_content method on the model instance with our prompt, waiting for the API to return the response object
+    response = model.generate_content(ai_prompt)
+    
+    # Extract and return the text content from the API's response object
+    return response.text
+    
+print("\n--- Final Step: Testing the API ---")
+# Let's grab the prompt we generated for our first ERROR log
+first_prompt = generate_system_prompt(**parsed_logs[0])
+
+# Send it to the API!
+ai_response = call_gemini_api(first_prompt)
+
+print("\n--- AI Response ---")
+print(ai_response)
